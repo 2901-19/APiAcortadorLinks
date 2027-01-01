@@ -1,0 +1,30 @@
+services:
+  app:
+    build:
+      context: .
+      network: host  # build needs PyPI egress; bridge has none in this environment
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      BASE_URL: http://localhost:8080
+    ports:
+      - "8080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
