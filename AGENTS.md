@@ -65,7 +65,7 @@ Tabla `links`:
 
 ## Reglas de negocio
 
-- URL válida: esquema `http` o `https` únicamente, largo máximo 2048. Nunca hacer `fetch` a la URL destino.
+- URL válida: esquema `http` o `https` únicamente, host no vacío, sin espacios ni caracteres de control, largo máximo 2048. Nunca hacer `fetch` a la URL destino.
 - Código: 7 chars `[a-zA-Z0-9]` generados con `secrets.choice`. La unicidad la garantiza `UNIQUE` en DB; reintentar hasta 3 veces ante colisión.
 - Redirección: `302 Found` (no 301: evita caché del navegador).
 - Resolver + expirar + contar en una sola sentencia atómica:
@@ -154,4 +154,4 @@ docker compose down
 
 ## Estado
 
-v1 implementada y verificada (tests + Docker Compose). La imagen aplica `alembic upgrade head` al arrancar. Los tests crean/usian la base `app_test` en PostgreSQL local (`TEST_DATABASE_URL`, por defecto `postgresql+psycopg://app:app@localhost:5432/app_test`; el comando de DB de desarrollo de arriba expone 5432).
+v1 implementada y verificada (tests + Docker Compose). La imagen aplica `alembic upgrade head` al arrancar. Los tests usan la base `app_test` en PostgreSQL local (`TEST_DATABASE_URL`, por defecto `postgresql+psycopg://app:app@localhost:5432/app_test`; el comando de DB de desarrollo de arriba expone 5432) y aplican la migración Alembic sobre ella.

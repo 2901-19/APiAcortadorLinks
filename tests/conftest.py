@@ -1,10 +1,15 @@
 import os
+from pathlib import Path
 
 import psycopg
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
+
+ROOT = Path(__file__).resolve().parents[1]
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -29,10 +34,17 @@ os.environ["BASE_URL"] = "http://localhost:8080"
 
 from app.db import get_session  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base  # noqa: E402
 
 engine = create_engine(TEST_DATABASE_URL)
-Base.metadata.create_all(engine)
+
+with engine.begin() as connection:
+    connection.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+    connection.execute(text("CREATE SCHEMA public"))
+
+alembic_config = Config(str(ROOT / "alembic.ini"))
+alembic_config.set_main_option("script_location", str(ROOT / "migrations"))
+alembic_config.config_file_name = None
+command.upgrade(alembic_config, "head")
 
 
 @pytest.fixture

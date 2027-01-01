@@ -28,6 +28,8 @@ def test_create_link(client):
         "javascript:alert(1)",
         "just some text",
         "http://",
+        " http://example.com",
+        "http://user@",
         "https://example.com/" + "a" * 2048,
     ],
 )
@@ -77,6 +79,25 @@ def test_expired_link_returns_410_and_does_not_count(client):
 
     info = client.get(f"/api/links/{code}").json()
     assert info["click_count"] == 0
+
+
+def test_future_expiry_redirects_and_counts(client):
+    response = client.post(
+        "/api/links",
+        json={
+            "target_url": "https://example.com/future",
+            "expires_at": "2999-01-01T00:00:00Z",
+        },
+    )
+    assert response.status_code == 201
+    code = response.json()["code"]
+
+    redirect = client.get(f"/{code}", follow_redirects=False)
+    assert redirect.status_code == 302
+    assert redirect.headers["location"] == "https://example.com/future"
+
+    info = client.get(f"/api/links/{code}").json()
+    assert info["click_count"] == 1
 
 
 def test_healthz_ok(client):

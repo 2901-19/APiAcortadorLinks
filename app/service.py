@@ -23,8 +23,10 @@ class LinkExpired(Exception):
 def validate_url(url: str) -> str:
     if len(url) > 2048:
         raise ValueError("URL exceeds 2048 characters")
+    if any(ch.isspace() or ord(ch) < 32 for ch in url):
+        raise ValueError("URL contains whitespace or control characters")
     parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise ValueError("URL must use http or https")
     return url
 

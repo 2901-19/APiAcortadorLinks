@@ -25,6 +25,12 @@ def test_validate_url_accepts(url):
         "not a url",
         "",
         "http://",
+        " http://example.com",
+        "http://example.com ",
+        "http://example.com/a\nb",
+        "http://example.com/a\r\nX-Injected: 1",
+        "http://user@",
+        "http://:80",
         "https://example.com/" + "a" * (2049 - len("https://example.com/")),
     ],
 )
